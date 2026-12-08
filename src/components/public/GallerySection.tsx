@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { createPortal } from "react-dom";
 import Image from "next/image";
 import type { GalleryImage } from "@prisma/client";
 import { X } from "lucide-react";
@@ -60,43 +61,46 @@ export function GallerySection({
         ))}
       </div>
 
-      {selected && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-md"
-          role="dialog"
-          aria-modal="true"
-          onClick={() => setSelected(null)}
-        >
+      {selected &&
+        typeof document !== "undefined" &&
+        createPortal(
           <div
-            className="relative max-w-3xl w-full rounded-3xl bg-zinc-950 border border-white/15 overflow-hidden shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/85 p-4 backdrop-blur-md"
+            role="dialog"
+            aria-modal="true"
+            onClick={() => setSelected(null)}
           >
-            <button
-              type="button"
-              onClick={() => setSelected(null)}
-              aria-label="Close image preview"
-              className="absolute right-3 top-3 z-10 rounded-full bg-black/70 p-2 text-white hover:bg-black"
+            <div
+              className="relative max-w-3xl w-full rounded-3xl bg-zinc-950 border border-white/15 overflow-hidden shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
             >
-              <X className="w-4 h-4" />
-            </button>
-            <div className="relative aspect-[16/10] w-full bg-black">
-              <Image
-                src={selected.url}
-                alt={selected.title}
-                fill
-                className="object-contain"
-                sizes="(max-width: 1024px) 100vw, 768px"
-              />
+              <button
+                type="button"
+                onClick={() => setSelected(null)}
+                aria-label="Close image preview"
+                className="absolute right-3 top-3 z-10 rounded-full bg-black/70 p-2 text-white hover:bg-black"
+              >
+                <X className="w-4 h-4" />
+              </button>
+              <div className="relative aspect-[16/10] w-full bg-black">
+                <Image
+                  src={selected.url}
+                  alt={selected.title}
+                  fill
+                  className="object-contain"
+                  sizes="(max-width: 1024px) 100vw, 768px"
+                />
+              </div>
+              <div className="p-4 text-zinc-100 border-t border-white/10">
+                <p className="text-sm font-medium">{selected.title}</p>
+                {selected.caption && (
+                  <p className="mt-1 text-xs text-zinc-400">{selected.caption}</p>
+                )}
+              </div>
             </div>
-            <div className="p-4 text-zinc-100 border-t border-white/10">
-              <p className="text-sm font-medium">{selected.title}</p>
-              {selected.caption && (
-                <p className="mt-1 text-xs text-zinc-400">{selected.caption}</p>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
     </section>
   );
 }

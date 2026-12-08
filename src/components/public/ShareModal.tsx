@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { Check, Copy, QrCode, Share2, X } from "lucide-react";
 import { trackLinkClick } from "./ProfileTracker";
 
@@ -25,7 +26,16 @@ export function ShareModal({
 }: ShareModalProps) {
   const [copied, setCopied] = useState(false);
 
-  if (!isOpen) return null;
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isOpen, onClose]);
+
+  if (!isOpen || typeof document === "undefined") return null;
 
   const handleCopy = async () => {
     try {
@@ -61,9 +71,9 @@ export function ShareModal({
     }
   };
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-md"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/55 p-4 backdrop-blur-md"
       role="dialog"
       aria-modal="true"
       aria-labelledby="share-modal-title"
@@ -72,8 +82,8 @@ export function ShareModal({
       <div
         className={`w-full max-w-md rounded-3xl border p-6 shadow-2xl backdrop-blur-2xl ${
           isDark
-            ? "border-white/15 bg-zinc-900/90 text-zinc-100"
-            : "border-white/80 bg-white/90 text-slate-900"
+            ? "border-white/15 bg-zinc-900/95 text-zinc-100"
+            : "border-white/85 bg-white/95 text-slate-900"
         }`}
         onClick={(e) => e.stopPropagation()}
       >
@@ -81,7 +91,7 @@ export function ShareModal({
           <div className="flex items-center gap-2">
             <QrCode className="w-4 h-4 opacity-70" />
             <h2 id="share-modal-title" className="text-base font-semibold tracking-tight">
-              Share & Scan Profile
+              Share &amp; Scan Profile
             </h2>
           </div>
           <button
@@ -102,7 +112,7 @@ export function ShareModal({
               <img
                 src={`/api/qr/${slug}?format=png`}
                 alt={`QR Code for ${fullName}`}
-                className="h-40 w-40 object-contain"
+                className="h-44 w-44 object-contain"
               />
             </div>
             <p className="mt-2.5 text-xs opacity-60 text-center">
@@ -163,6 +173,7 @@ export function ShareModal({
           )}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

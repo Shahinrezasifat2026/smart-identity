@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import Image from "next/image";
 import {
   ArrowUpRight,
@@ -343,44 +344,48 @@ export function ProfileHeader({
         </div>
       </div>
 
-      {/* Enlarged Profile Photo Lightbox Modal */}
-      {photoOpen && profile.profilePhotoUrl && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-md"
-          role="dialog"
-          aria-modal="true"
-          aria-label={`${profile.fullName} profile photo`}
-          onClick={() => setPhotoOpen(false)}
-        >
+      {/* Enlarged Profile Photo Lightbox Modal (Portal to document.body) */}
+      {photoOpen &&
+        profile.profilePhotoUrl &&
+        typeof document !== "undefined" &&
+        createPortal(
           <div
-            className="relative max-w-xl w-full flex flex-col items-center"
-            onClick={(e) => e.stopPropagation()}
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/85 p-4 backdrop-blur-md"
+            role="dialog"
+            aria-modal="true"
+            aria-label={`${profile.fullName} profile photo`}
+            onClick={() => setPhotoOpen(false)}
           >
-            <button
-              type="button"
-              onClick={() => setPhotoOpen(false)}
-              aria-label="Close photo preview"
-              className="self-end mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25 transition-colors"
+            <div
+              className="relative max-w-xl w-full flex flex-col items-center"
+              onClick={(e) => e.stopPropagation()}
             >
-              <X className="w-5 h-5" />
-            </button>
+              <button
+                type="button"
+                onClick={() => setPhotoOpen(false)}
+                aria-label="Close photo preview"
+                className="self-end mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25 transition-colors"
+              >
+                <X className="w-5 h-5" />
+              </button>
 
-            <div className="relative aspect-square w-full max-w-md overflow-hidden rounded-3xl border border-white/20 bg-zinc-950 shadow-2xl">
-              <Image
-                src={profile.profilePhotoUrl}
-                alt={profile.fullName}
-                fill
-                className="object-cover"
-                sizes="(max-width: 640px) 92vw, 448px"
-              />
+              <div className="relative aspect-square w-full max-w-md overflow-hidden rounded-3xl border border-white/20 bg-zinc-950 shadow-2xl">
+                <Image
+                  src={profile.profilePhotoUrl}
+                  alt={profile.fullName}
+                  fill
+                  className="object-cover"
+                  sizes="(max-width: 640px) 92vw, 448px"
+                />
+              </div>
+
+              <p className="mt-3 text-sm font-medium text-white/85">
+                {profile.fullName}
+              </p>
             </div>
-
-            <p className="mt-3 text-sm font-medium text-white/85">
-              {profile.fullName}
-            </p>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
 
       <ShareModal
         isOpen={shareOpen}

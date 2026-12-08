@@ -6,7 +6,6 @@ import { parseJsonObject } from "@/lib/utils";
 import { ProfileHeader } from "./ProfileHeader";
 import { BiographySection } from "./BiographySection";
 import { ContactSection } from "./ContactSection";
-import { SocialLinksSection } from "./SocialLinksSection";
 import { CustomLinksSection } from "./CustomLinksSection";
 import { GallerySection } from "./GallerySection";
 import { ProfessionalSection } from "./ProfessionalSection";
@@ -22,19 +21,22 @@ export function ProfileView({ profile, profileUrl }: ProfileViewProps) {
   const theme = profile.themeSetting;
 
   const isDark = theme?.mode === "DARK";
-  const accentColor = theme?.accentColor || "#18181B";
+  // Commercial single-color sapphire accent (#163A5F) when default monochrome is set
+  const rawAccent = theme?.accentColor;
+  const accentColor =
+    !rawAccent || rawAccent.toUpperCase() === "#18181B" ? "#163A5F" : rawAccent;
   const backgroundColor =
-    theme?.backgroundColor || (isDark ? "#09090B" : "#FAFAFA");
+    theme?.backgroundColor || (isDark ? "#09090B" : "#F5F7FA");
   const typography = theme?.typography || "editorial";
   const layoutVariant = theme?.layoutVariant || "asymmetric";
-  const buttonStyle = theme?.buttonStyle || "sharp";
+  const buttonStyle = theme?.buttonStyle || "soft";
 
   const buttonRadiusClass =
     buttonStyle === "pill"
       ? "rounded-full"
-      : buttonStyle === "soft"
-      ? "rounded-lg"
-      : "rounded-none";
+      : buttonStyle === "sharp"
+      ? "rounded-none"
+      : "rounded-xl";
 
   const visibility: SectionVisibilityMap = parseJsonObject<SectionVisibilityMap>(
     theme?.sectionVisibility as string | SectionVisibilityMap | null | undefined,
@@ -61,9 +63,10 @@ export function ProfileView({ profile, profileUrl }: ProfileViewProps) {
           buttonRadiusClass={buttonRadiusClass}
           layoutVariant={layoutVariant}
           typography={typography}
+          showSocial={visibility.social}
         />
 
-        <main className="mx-auto max-w-4xl px-5 sm:px-8">
+        <main className="mx-auto max-w-4xl px-4 sm:px-8">
           {visibility.contacts && (
             <ContactSection
               profileId={profile.id}
@@ -75,15 +78,6 @@ export function ProfileView({ profile, profileUrl }: ProfileViewProps) {
 
           {visibility.biography && (
             <BiographySection biography={profile.biography} isDark={isDark} />
-          )}
-
-          {visibility.social && (
-            <SocialLinksSection
-              profileId={profile.id}
-              socialLinks={profile.socialLinks}
-              isDark={isDark}
-              buttonRadiusClass={buttonRadiusClass}
-            />
           )}
 
           {visibility.customLinks && (
@@ -112,7 +106,7 @@ export function ProfileView({ profile, profileUrl }: ProfileViewProps) {
           />
         </main>
 
-        <footer className="mx-auto max-w-4xl px-5 sm:px-8 py-10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs opacity-50">
+        <footer className="mx-auto max-w-4xl px-5 sm:px-8 py-10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs opacity-55">
           <p>© {new Date().getFullYear()} {profile.fullName}</p>
           <p className="font-mono tracking-wider uppercase">SMART IDENTITY</p>
         </footer>

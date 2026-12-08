@@ -2,6 +2,7 @@
 
 import { motion, useReducedMotion } from "framer-motion";
 import { DEFAULT_SECTION_VISIBILITY, type FullProfile, type SectionVisibilityMap } from "@/types";
+import { parseJsonObject } from "@/lib/utils";
 import { ProfileHeader } from "./ProfileHeader";
 import { BiographySection } from "./BiographySection";
 import { ContactSection } from "./ContactSection";
@@ -35,10 +36,10 @@ export function ProfileView({ profile, profileUrl }: ProfileViewProps) {
       ? "rounded-lg"
       : "rounded-none";
 
-  const visibility: SectionVisibilityMap = {
-    ...DEFAULT_SECTION_VISIBILITY,
-    ...((theme?.sectionVisibility as Partial<SectionVisibilityMap>) || {}),
-  };
+  const visibility: SectionVisibilityMap = parseJsonObject<SectionVisibilityMap>(
+    theme?.sectionVisibility as string | SectionVisibilityMap | null | undefined,
+    DEFAULT_SECTION_VISIBILITY
+  );
 
   return (
     <div

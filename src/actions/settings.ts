@@ -77,7 +77,7 @@ export async function updateThemeSettingAction(
       typography: parsed.data.typography,
       layoutVariant: parsed.data.layoutVariant,
       buttonStyle: parsed.data.buttonStyle,
-      sectionVisibility: parsed.data.sectionVisibility,
+      sectionVisibility: JSON.stringify(parsed.data.sectionVisibility),
     },
     create: {
       profileId,
@@ -87,7 +87,7 @@ export async function updateThemeSettingAction(
       typography: parsed.data.typography,
       layoutVariant: parsed.data.layoutVariant,
       buttonStyle: parsed.data.buttonStyle,
-      sectionVisibility: parsed.data.sectionVisibility,
+      sectionVisibility: JSON.stringify(parsed.data.sectionVisibility),
     },
   });
 

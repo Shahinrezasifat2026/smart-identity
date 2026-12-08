@@ -8,6 +8,7 @@ import {
   DEFAULT_SECTION_VISIBILITY,
   type SectionVisibilityMap,
 } from "@/types";
+import { parseJsonObject } from "@/lib/utils";
 import { useToast } from "@/components/admin/AdminToast";
 
 export function AppearanceManager({
@@ -39,10 +40,12 @@ export function AppearanceManager({
   const [buttonStyle, setButtonStyle] = useState<"sharp" | "soft" | "pill">(
     (theme?.buttonStyle as "sharp" | "soft" | "pill") || "sharp"
   );
-  const [visibility, setVisibility] = useState<SectionVisibilityMap>({
-    ...DEFAULT_SECTION_VISIBILITY,
-    ...((theme?.sectionVisibility as Partial<SectionVisibilityMap>) || {}),
-  });
+  const [visibility, setVisibility] = useState<SectionVisibilityMap>(() =>
+    parseJsonObject<SectionVisibilityMap>(
+      theme?.sectionVisibility as string | SectionVisibilityMap | null | undefined,
+      DEFAULT_SECTION_VISIBILITY
+    )
+  );
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();

@@ -33,3 +33,34 @@ export function formatDate(date: Date | string): string {
     year: "numeric",
   }).format(d);
 }
+
+export function parseStringArray(value: string | string[] | null | undefined): string[] {
+  if (!value) return [];
+  if (Array.isArray(value)) return value;
+  try {
+    const parsed = JSON.parse(value);
+    return Array.isArray(parsed) ? parsed.filter((x) => typeof x === "string") : [];
+  } catch {
+    return value
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+  }
+}
+
+export function parseJsonObject<T extends Record<string, unknown>>(
+  value: string | T | null | undefined,
+  fallback: T
+): T {
+  if (!value) return fallback;
+  if (typeof value === "object") return { ...fallback, ...value };
+  try {
+    const parsed = JSON.parse(value);
+    if (parsed && typeof parsed === "object") {
+      return { ...fallback, ...parsed };
+    }
+    return fallback;
+  } catch {
+    return fallback;
+  }
+}

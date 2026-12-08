@@ -3,7 +3,7 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "sqlite"
   url      = env("DATABASE_URL")
 }
 
@@ -67,7 +67,7 @@ model Profile {
   professionalTitle String
   designation       String?
   organization      String?
-  shortIntro        String?            @db.Text
+  shortIntro        String?
   profilePhotoUrl   String?
   coverPhotoUrl     String?
   isVerified        Boolean            @default(false)
@@ -106,18 +106,18 @@ model Biography {
   fullName          String?
   nickname          String?
   professionalTitle String?
-  shortBio          String?  @db.Text
-  detailedBio       String?  @db.Text
+  shortBio          String?
+  detailedBio       String?
   dateOfBirth       String?
   currentAddress    String?
   permanentAddress  String?
   nationality       String?
-  languages         String[]
+  languages         String   @default("[]")
   educationSummary  String?
   profession        String?
   organization      String?
   designation       String?
-  interests         String[]
+  interests         String   @default("[]")
   updatedAt         DateTime @updatedAt
 }
 
@@ -197,7 +197,7 @@ model Experience {
   startDate   String
   endDate     String?
   isCurrent   Boolean  @default(false)
-  description String?  @db.Text
+  description String?
   isVisible   Boolean  @default(true)
   sortOrder   Int      @default(0)
   createdAt   DateTime @default(now())
@@ -215,7 +215,7 @@ model Education {
   fieldOfStudy String?
   startYear    String?
   endYear      String?
-  description  String?  @db.Text
+  description  String?
   isVisible    Boolean  @default(true)
   sortOrder    Int      @default(0)
   createdAt    DateTime @default(now())
@@ -233,7 +233,7 @@ model Achievement {
   issuer      String?
   year        String?
   url         String?
-  description String?             @db.Text
+  description String?
   isVisible   Boolean             @default(true)
   sortOrder   Int                 @default(0)
   createdAt   DateTime            @default(now())
@@ -280,7 +280,7 @@ model ThemeSetting {
   typography        String    @default("editorial")
   layoutVariant     String    @default("asymmetric")
   buttonStyle       String    @default("sharp")
-  sectionVisibility Json      @default("{\"biography\":true,\"contacts\":true,\"social\":true,\"customLinks\":true,\"gallery\":true,\"experience\":true,\"education\":true,\"achievements\":true,\"skills\":true}")
+  sectionVisibility String    @default("{\"biography\":true,\"contacts\":true,\"social\":true,\"customLinks\":true,\"gallery\":true,\"experience\":true,\"education\":true,\"achievements\":true,\"skills\":true}")
   updatedAt         DateTime  @updatedAt
 }
 
@@ -289,7 +289,7 @@ model SeoSetting {
   profileId       String   @unique
   profile         Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
   metaTitle       String?
-  metaDescription String?  @db.Text
+  metaDescription String?
   ogImageUrl      String?
   canonicalUrl    String?
   allowIndexing   Boolean  @default(true)

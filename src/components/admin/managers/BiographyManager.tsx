@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { Biography } from "@prisma/client";
 import { Save } from "lucide-react";
 import { updateBiographyAction } from "@/actions/profile";
+import { parseStringArray } from "@/lib/utils";
 import { useToast } from "@/components/admin/AdminToast";
 
 interface BiographyManagerProps {
@@ -31,7 +32,7 @@ export function BiographyManager({ profileId, biography }: BiographyManagerProps
   );
   const [nationality, setNationality] = useState(biography?.nationality || "");
   const [languagesText, setLanguagesText] = useState(
-    (biography?.languages || []).join(", ")
+    parseStringArray(biography?.languages).join(", ")
   );
   const [educationSummary, setEducationSummary] = useState(
     biography?.educationSummary || ""
@@ -42,7 +43,7 @@ export function BiographyManager({ profileId, biography }: BiographyManagerProps
   );
   const [designation, setDesignation] = useState(biography?.designation || "");
   const [interestsText, setInterestsText] = useState(
-    (biography?.interests || []).join(", ")
+    parseStringArray(biography?.interests).join(", ")
   );
 
   const handleSubmit = async (e: React.FormEvent) => {

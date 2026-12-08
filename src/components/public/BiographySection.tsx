@@ -1,4 +1,5 @@
 import type { Biography } from "@prisma/client";
+import { parseStringArray } from "@/lib/utils";
 
 interface BiographySectionProps {
   biography: Biography | null;
@@ -8,6 +9,8 @@ interface BiographySectionProps {
 export function BiographySection({ biography, isDark }: BiographySectionProps) {
   if (!biography) return null;
 
+  const languages = parseStringArray(biography.languages);
+  const interests = parseStringArray(biography.interests);
   const metadataItems: Array<{ label: string; value: string }> = [];
 
   if (biography.nickname) metadataItems.push({ label: "Known As", value: biography.nickname });
@@ -26,11 +29,11 @@ export function BiographySection({ biography, isDark }: BiographySectionProps) {
     metadataItems.push({ label: "Nationality", value: biography.nationality });
   if (biography.dateOfBirth)
     metadataItems.push({ label: "Date of Birth", value: biography.dateOfBirth });
-  if (biography.languages.length > 0)
-    metadataItems.push({ label: "Languages", value: biography.languages.join(", ") });
+  if (languages.length > 0)
+    metadataItems.push({ label: "Languages", value: languages.join(", ") });
 
   const hasNarrative = Boolean(biography.shortBio || biography.detailedBio);
-  if (!hasNarrative && metadataItems.length === 0 && biography.interests.length === 0) {
+  if (!hasNarrative && metadataItems.length === 0 && interests.length === 0) {
     return null;
   }
 
@@ -75,13 +78,13 @@ export function BiographySection({ biography, isDark }: BiographySectionProps) {
             </dl>
           )}
 
-          {biography.interests.length > 0 && (
+          {interests.length > 0 && (
             <div className="pt-2">
               <p className="text-[11px] font-medium uppercase tracking-wider opacity-50 mb-2.5">
                 Interests
               </p>
               <div className="flex flex-wrap gap-2">
-                {biography.interests.map((interest) => (
+                {interests.map((interest) => (
                   <span
                     key={interest}
                     className={`border px-2.5 py-1 text-xs font-medium ${

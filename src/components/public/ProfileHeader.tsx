@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
-import { BadgeCheck, Download, MapPin, Share2, Sparkles } from "lucide-react";
+import { BadgeCheck, Download, MapPin, Share2, Sparkles, X, ZoomIn } from "lucide-react";
 import type { FullProfile } from "@/types";
 import { ShareModal } from "./ShareModal";
 import { trackLinkClick } from "./ProfileTracker";
@@ -27,7 +27,17 @@ export function ProfileHeader({
   typography,
 }: ProfileHeaderProps) {
   const [shareOpen, setShareOpen] = useState(false);
+  const [photoOpen, setPhotoOpen] = useState(false);
   const isCentered = layoutVariant === "centered";
+
+  useEffect(() => {
+    if (!photoOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setPhotoOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [photoOpen]);
 
   const initials = profile.fullName
     .split(" ")
@@ -35,6 +45,14 @@ export function ProfileHeader({
     .slice(0, 2)
     .map((p) => p[0]?.toUpperCase())
     .join("");
+
+  const portraitFrameClass = `relative overflow-hidden border-2 shadow-sm ${
+    isDark ? "border-zinc-800 bg-zinc-900" : "border-zinc-200 bg-white"
+  } ${
+    layoutVariant === "compact"
+      ? "h-36 w-36 sm:h-40 sm:w-40"
+      : "h-40 w-40 sm:h-48 sm:w-48"
+  } ${buttonRadiusClass === "rounded-full" ? "rounded-full" : "rounded-2xl"}`;
 
   return (
     <header className="relative pt-10 sm:pt-16 pb-12">
@@ -77,29 +95,29 @@ export function ProfileHeader({
               : "md:flex-row md:items-center gap-8 md:gap-12"
           }`}
         >
-          {/* Large Prominent Portrait */}
+          {/* Large Prominent Portrait (Click to Enlarge) */}
           <div className="relative shrink-0">
-            <div
-              className={`relative overflow-hidden border-2 shadow-sm ${
-                isDark
-                  ? "border-zinc-800 bg-zinc-900"
-                  : "border-zinc-200 bg-white"
-              } ${
-                layoutVariant === "compact"
-                  ? "h-36 w-36 sm:h-40 sm:w-40"
-                  : "h-40 w-40 sm:h-48 sm:w-48"
-              } ${buttonRadiusClass === "rounded-full" ? "rounded-full" : "rounded-2xl"}`}
-            >
-              {profile.profilePhotoUrl ? (
+            {profile.profilePhotoUrl ? (
+              <button
+                type="button"
+                onClick={() => setPhotoOpen(true)}
+                aria-label={`View ${profile.fullName} profile photo`}
+                className={`${portraitFrameClass} group block cursor-zoom-in focus:outline-none focus:ring-2 focus:ring-zinc-500`}
+              >
                 <Image
                   src={profile.profilePhotoUrl}
                   alt={profile.fullName}
                   fill
                   priority
-                  className="object-cover"
+                  className="object-cover transition-transform duration-300 group-hover:scale-105"
                   sizes="(max-width: 640px) 160px, 192px"
                 />
-              ) : (
+                <span className="absolute bottom-2 left-2 flex h-7 w-7 items-center justify-center rounded-full bg-black/55 text-white opacity-0 group-hover:opacity-100 transition-opacity">
+                  <ZoomIn className="w-3.5 h-3.5" />
+                </span>
+              </button>
+            ) : (
+              <div className={portraitFrameClass}>
                 <div className="flex h-full w-full flex-col items-center justify-center gap-1">
                   <span className="text-4xl sm:text-5xl font-serif tracking-tight opacity-80">
                     {initials || "ID"}
@@ -108,8 +126,8 @@ export function ProfileHeader({
                     Profile
                   </span>
                 </div>
-              )}
-            </div>
+              </div>
+            )}
 
             {profile.isVerified && (
               <div
@@ -252,6 +270,45 @@ export function ProfileHeader({
           ))}
         </nav>
       </div>
+
+      {/* Enlarged Profile Photo Lightbox Modal */}
+      {photoOpen && profile.profilePhotoUrl && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${profile.fullName} profile photo`}
+          onClick={() => setPhotoOpen(false)}
+        >
+          <div
+            className="relative max-w-xl w-full flex flex-col items-center"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setPhotoOpen(false)}
+              aria-label="Close photo preview"
+              className="self-end mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/25 transition-colors"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
+            <div className="relative aspect-square w-full max-w-md overflow-hidden rounded-2xl border border-white/15 bg-zinc-950 shadow-2xl">
+              <Image
+                src={profile.profilePhotoUrl}
+                alt={profile.fullName}
+                fill
+                className="object-cover"
+                sizes="(max-width: 640px) 92vw, 448px"
+              />
+            </div>
+
+            <p className="mt-3 text-sm font-medium text-white/85">
+              {profile.fullName}
+            </p>
+          </div>
+        </div>
+      )}
 
       <ShareModal
         isOpen={shareOpen}

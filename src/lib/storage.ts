@@ -112,7 +112,6 @@ export async function uploadImageFile(
     };
   }
 
-  // Local storage fallback in public/uploads
   const extMap: Record<string, string> = {
     "image/jpeg": "jpg",
     "image/png": "png",
@@ -121,6 +120,16 @@ export async function uploadImageFile(
   };
   const ext = extMap[file.type] || "png";
   const fileName = `${crypto.randomUUID()}.${ext}`;
+
+  if (process.env.UPLOAD_DIR) {
+    const uploadDir = process.env.UPLOAD_DIR;
+    await fs.mkdir(uploadDir, { recursive: true });
+    await fs.writeFile(path.join(uploadDir, fileName), buffer);
+    return {
+      url: `/api/uploads/${fileName}`,
+    };
+  }
+
   const uploadDir = path.join(process.cwd(), "public", "uploads");
   await fs.mkdir(uploadDir, { recursive: true });
   await fs.writeFile(path.join(uploadDir, fileName), buffer);

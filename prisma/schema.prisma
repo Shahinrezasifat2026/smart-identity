@@ -1,0 +1,335 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum ContactType {
+  PHONE
+  WHATSAPP
+  SMS
+  EMAIL
+  TELEGRAM
+  MESSENGER
+  WEBSITE
+  MAPS
+  CUSTOM_URL
+  OTHER
+}
+
+enum AchievementCategory {
+  ACHIEVEMENT
+  AWARD
+  CERTIFICATION
+  ORGANIZATION
+  PROJECT
+}
+
+enum ThemeMode {
+  LIGHT
+  DARK
+  SYSTEM
+}
+
+enum ProfileEventType {
+  PAGE_VIEW
+  QR_SCAN
+}
+
+enum LinkTargetType {
+  CONTACT
+  SOCIAL
+  CUSTOM
+  VCARD
+  SHARE
+}
+
+model Admin {
+  id           String    @id @default(cuid())
+  username     String    @unique
+  passwordHash String
+  displayName  String?
+  lastLoginAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  profiles     Profile[]
+}
+
+model Profile {
+  id                String             @id @default(cuid())
+  adminId           String
+  admin             Admin              @relation(fields: [adminId], references: [id], onDelete: Cascade)
+  slug              String             @unique
+  fullName          String
+  professionalTitle String
+  designation       String?
+  organization      String?
+  shortIntro        String?            @db.Text
+  profilePhotoUrl   String?
+  coverPhotoUrl     String?
+  isVerified        Boolean            @default(false)
+  isPublished       Boolean            @default(true)
+  isDefault         Boolean            @default(false)
+  primaryPhone      String?
+  primaryEmail      String?
+  websiteUrl        String?
+  location          String?
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+
+  biography         Biography?
+  contactMethods    ContactMethod[]
+  socialLinks       SocialLink[]
+  customLinks       CustomLink[]
+  galleryImages     GalleryImage[]
+  experiences       Experience[]
+  educations        Education[]
+  achievements      Achievement[]
+  skills            Skill[]
+  qrConfiguration   QRConfiguration?
+  themeSetting      ThemeSetting?
+  seoSetting        SeoSetting?
+  profileAnalytics  ProfileAnalytics[]
+  linkAnalytics     LinkAnalytics[]
+
+  @@index([slug])
+  @@index([isDefault, isPublished])
+}
+
+model Biography {
+  id                String   @id @default(cuid())
+  profileId         String   @unique
+  profile           Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  fullName          String?
+  nickname          String?
+  professionalTitle String?
+  shortBio          String?  @db.Text
+  detailedBio       String?  @db.Text
+  dateOfBirth       String?
+  currentAddress    String?
+  permanentAddress  String?
+  nationality       String?
+  languages         String[]
+  educationSummary  String?
+  profession        String?
+  organization      String?
+  designation       String?
+  interests         String[]
+  updatedAt         DateTime @updatedAt
+}
+
+model ContactMethod {
+  id        String      @id @default(cuid())
+  profileId String
+  profile   Profile     @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  type      ContactType
+  title     String
+  value     String
+  customUrl String?
+  icon      String      @default("phone")
+  isVisible Boolean     @default(true)
+  sortOrder Int         @default(0)
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+
+  @@index([profileId, sortOrder])
+}
+
+model SocialLink {
+  id        String   @id @default(cuid())
+  profileId String
+  profile   Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  platform  String
+  url       String
+  icon      String   @default("globe")
+  isVisible Boolean  @default(true)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([profileId, sortOrder])
+}
+
+model CustomLink {
+  id        String   @id @default(cuid())
+  profileId String
+  profile   Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  title     String
+  subtitle  String?
+  url       String
+  icon      String?  @default("external-link")
+  isVisible Boolean  @default(true)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([profileId, sortOrder])
+}
+
+model GalleryImage {
+  id        String   @id @default(cuid())
+  profileId String
+  profile   Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  title     String
+  caption   String?
+  url       String
+  publicId  String?
+  width     Int?
+  height    Int?
+  isVisible Boolean  @default(true)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([profileId, sortOrder])
+}
+
+model Experience {
+  id          String   @id @default(cuid())
+  profileId   String
+  profile     Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  company     String
+  role        String
+  location    String?
+  startDate   String
+  endDate     String?
+  isCurrent   Boolean  @default(false)
+  description String?  @db.Text
+  isVisible   Boolean  @default(true)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([profileId, sortOrder])
+}
+
+model Education {
+  id           String   @id @default(cuid())
+  profileId    String
+  profile      Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  institution  String
+  degree       String
+  fieldOfStudy String?
+  startYear    String?
+  endYear      String?
+  description  String?  @db.Text
+  isVisible    Boolean  @default(true)
+  sortOrder    Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([profileId, sortOrder])
+}
+
+model Achievement {
+  id          String              @id @default(cuid())
+  profileId   String
+  profile     Profile             @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  category    AchievementCategory @default(ACHIEVEMENT)
+  title       String
+  issuer      String?
+  year        String?
+  url         String?
+  description String?             @db.Text
+  isVisible   Boolean             @default(true)
+  sortOrder   Int                 @default(0)
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+
+  @@index([profileId, sortOrder])
+}
+
+model Skill {
+  id          String   @id @default(cuid())
+  profileId   String
+  profile     Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  name        String
+  category    String?
+  proficiency Int?
+  isVisible   Boolean  @default(true)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([profileId, sortOrder])
+}
+
+model QRConfiguration {
+  id              String   @id @default(cuid())
+  profileId       String   @unique
+  profile         Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  foregroundColor String   @default("#09090B")
+  backgroundColor String   @default("#FFFFFF")
+  errorCorrection String   @default("H")
+  margin          Int      @default(2)
+  includeLogo     Boolean  @default(false)
+  logoUrl         String?
+  updatedAt       DateTime @updatedAt
+}
+
+model ThemeSetting {
+  id                String    @id @default(cuid())
+  profileId         String    @unique
+  profile           Profile   @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  mode              ThemeMode @default(LIGHT)
+  accentColor       String    @default("#18181B")
+  backgroundColor   String    @default("#FAFAFA")
+  typography        String    @default("editorial")
+  layoutVariant     String    @default("asymmetric")
+  buttonStyle       String    @default("sharp")
+  sectionVisibility Json      @default("{\"biography\":true,\"contacts\":true,\"social\":true,\"customLinks\":true,\"gallery\":true,\"experience\":true,\"education\":true,\"achievements\":true,\"skills\":true}")
+  updatedAt         DateTime  @updatedAt
+}
+
+model SeoSetting {
+  id              String   @id @default(cuid())
+  profileId       String   @unique
+  profile         Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  metaTitle       String?
+  metaDescription String?  @db.Text
+  ogImageUrl      String?
+  canonicalUrl    String?
+  allowIndexing   Boolean  @default(true)
+  updatedAt       DateTime @updatedAt
+}
+
+model ProfileAnalytics {
+  id             String           @id @default(cuid())
+  profileId      String
+  profile        Profile          @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  eventType      ProfileEventType
+  deviceCategory String           @default("unknown")
+  referrer       String?
+  visitorHash    String
+  createdAt      DateTime         @default(now())
+
+  @@index([profileId, eventType, createdAt])
+  @@index([profileId, visitorHash, eventType, createdAt])
+}
+
+model LinkAnalytics {
+  id             String         @id @default(cuid())
+  profileId      String
+  profile        Profile        @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  targetType     LinkTargetType
+  targetId       String?
+  targetSubtype  String?
+  label          String
+  deviceCategory String         @default("unknown")
+  referrer       String?
+  visitorHash    String
+  createdAt      DateTime       @default(now())
+
+  @@index([profileId, targetType, createdAt])
+}
+
+model SiteSetting {
+  id                 String   @id @default("default")
+  siteName           String   @default("SMART IDENTITY")
+  defaultProfileSlug String?
+  analyticsEnabled   Boolean  @default(true)
+  updatedAt          DateTime @updatedAt
+}

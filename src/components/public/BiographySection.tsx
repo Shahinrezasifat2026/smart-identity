@@ -4,9 +4,14 @@ import { parseStringArray } from "@/lib/utils";
 interface BiographySectionProps {
   biography: Biography | null;
   isDark: boolean;
+  accentColor?: string;
 }
 
-export function BiographySection({ biography, isDark }: BiographySectionProps) {
+export function BiographySection({
+  biography,
+  isDark,
+  accentColor = "#0F3D6E",
+}: BiographySectionProps) {
   if (!biography) return null;
 
   const languages = parseStringArray(biography.languages);
@@ -38,69 +43,70 @@ export function BiographySection({ biography, isDark }: BiographySectionProps) {
   }
 
   return (
-    <section aria-labelledby="bio-heading" className="py-10 border-b border-current/10">
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-8">
-        <div className="md:col-span-4">
-          <h2
-            id="bio-heading"
-            className="text-xs font-semibold uppercase tracking-[0.16em] opacity-55"
-          >
-            Biography
-          </h2>
-          {biography.shortBio && (
-            <p className="mt-3 text-sm leading-relaxed opacity-80">
-              {biography.shortBio}
-            </p>
-          )}
-        </div>
-
-        <div className="md:col-span-8 space-y-6">
-          {biography.detailedBio && (
-            <div className="space-y-4 text-sm sm:text-base leading-relaxed opacity-90 whitespace-pre-line">
-              {biography.detailedBio}
-            </div>
-          )}
-
-          {metadataItems.length > 0 && (
-            <dl
-              className={`grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4 border-t pt-6 ${
-                isDark ? "border-zinc-800" : "border-zinc-200"
-              }`}
-            >
-              {metadataItems.map((item) => (
-                <div key={item.label}>
-                  <dt className="text-[11px] font-medium uppercase tracking-wider opacity-50">
-                    {item.label}
-                  </dt>
-                  <dd className="mt-0.5 text-sm font-medium">{item.value}</dd>
-                </div>
-              ))}
-            </dl>
-          )}
-
-          {interests.length > 0 && (
-            <div className="pt-2">
-              <p className="text-[11px] font-medium uppercase tracking-wider opacity-50 mb-2.5">
-                Interests
-              </p>
-              <div className="flex flex-wrap gap-2">
-                {interests.map((interest) => (
-                  <span
-                    key={interest}
-                    className={`border px-2.5 py-1 text-xs font-medium ${
-                      isDark
-                        ? "border-zinc-800 bg-zinc-900/60 text-zinc-300"
-                        : "border-zinc-200 bg-white text-zinc-700"
-                    }`}
-                  >
-                    {interest}
-                  </span>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
+    <section aria-labelledby="bio-heading" className="space-y-5">
+      <div className="flex items-center gap-3">
+        <span
+          className="h-[2px] w-5 inline-block rounded-full"
+          style={{ backgroundColor: accentColor }}
+        />
+        <h2
+          id="bio-heading"
+          className="text-[11px] font-bold uppercase tracking-[0.2em] opacity-70"
+        >
+          Biography
+        </h2>
       </div>
+
+      {biography.shortBio && (
+        <p className="text-sm sm:text-base font-medium leading-relaxed opacity-90">
+          {biography.shortBio}
+        </p>
+      )}
+
+      {biography.detailedBio && (
+        <div className="space-y-3 text-sm leading-relaxed opacity-75 whitespace-pre-line">
+          {biography.detailedBio}
+        </div>
+      )}
+
+      {metadataItems.length > 0 && (
+        <dl
+          className={`grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4 border-t pt-5 ${
+            isDark ? "border-white/10" : "border-slate-900/[0.06]"
+          }`}
+        >
+          {metadataItems.map((item) => (
+            <div key={item.label}>
+              <dt className="text-[10px] font-semibold uppercase tracking-wider opacity-50">
+                {item.label}
+              </dt>
+              <dd className="mt-0.5 text-sm font-medium">{item.value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+
+      {interests.length > 0 && (
+        <div className="pt-1">
+          <p className="text-[10px] font-semibold uppercase tracking-wider opacity-50 mb-2.5">
+            Interests
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {interests.map((interest) => (
+              <span
+                key={interest}
+                className={`rounded-full border px-3 py-1 text-xs font-medium ${
+                  isDark
+                    ? "border-white/10 bg-white/[0.05] text-zinc-300"
+                    : "border-slate-200/80 bg-white/80 text-slate-700"
+                }`}
+              >
+                {interest}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
     </section>
   );
 }

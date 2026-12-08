@@ -20,7 +20,6 @@ export function ProfileView({ profile, profileUrl }: ProfileViewProps) {
   const theme = profile.themeSetting;
 
   const isDark = theme?.mode === "DARK";
-  // Single commercial Deep Navy accent (#0F3D6E)
   const rawAccent = theme?.accentColor;
   const accentColor =
     !rawAccent ||
@@ -32,8 +31,8 @@ export function ProfileView({ profile, profileUrl }: ProfileViewProps) {
     theme?.backgroundColor && theme.backgroundColor.toUpperCase() !== "#FAFAFA"
       ? theme.backgroundColor
       : isDark
-      ? "#09090B"
-      : "#EDF2F8";
+      ? "#090B10"
+      : "#E9F0F8";
   const typography = theme?.typography || "editorial";
   const layoutVariant = theme?.layoutVariant || "asymmetric";
   const buttonStyle = theme?.buttonStyle || "soft";
@@ -43,24 +42,71 @@ export function ProfileView({ profile, profileUrl }: ProfileViewProps) {
       ? "rounded-full"
       : buttonStyle === "sharp"
       ? "rounded-none"
-      : "rounded-xl";
+      : "rounded-2xl";
 
   const visibility: SectionVisibilityMap = parseJsonObject<SectionVisibilityMap>(
     theme?.sectionVisibility as string | SectionVisibilityMap | null | undefined,
     DEFAULT_SECTION_VISIBILITY
   );
 
+  const hasBiography = Boolean(visibility.biography && profile.biography);
+  const hasCustomLinks = Boolean(
+    visibility.customLinks && profile.customLinks.some((l) => l.isVisible)
+  );
+  const hasGallery = Boolean(
+    visibility.gallery && profile.galleryImages.some((g) => g.isVisible)
+  );
+  const hasExperience = Boolean(
+    visibility.experience && profile.experiences.some((e) => e.isVisible)
+  );
+  const hasEducation = Boolean(
+    visibility.education && profile.educations.some((e) => e.isVisible)
+  );
+  const hasAchievements = Boolean(
+    visibility.achievements && profile.achievements.some((a) => a.isVisible)
+  );
+  const hasSkills = Boolean(
+    visibility.skills && profile.skills.some((s) => s.isVisible)
+  );
+
+  const hasLowerSections =
+    hasBiography ||
+    hasCustomLinks ||
+    hasGallery ||
+    hasExperience ||
+    hasEducation ||
+    hasAchievements ||
+    hasSkills;
+
   return (
     <div
-      className={`min-h-screen ${isDark ? "text-zinc-100" : "text-slate-900"}`}
+      className={`relative min-h-screen overflow-x-hidden ${
+        isDark ? "text-zinc-100" : "text-slate-900"
+      }`}
       style={{ backgroundColor }}
     >
+      {/* iOS Ambient Background Depth Glows (Single Brand Color) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 overflow-hidden"
+      >
+        <div
+          className="absolute -top-32 -left-32 h-[420px] w-[420px] rounded-full blur-3xl opacity-20"
+          style={{ backgroundColor: accentColor }}
+        />
+        <div
+          className="absolute top-1/3 -right-40 h-[460px] w-[460px] rounded-full blur-3xl opacity-15"
+          style={{ backgroundColor: accentColor }}
+        />
+      </div>
+
       <ProfileTracker profileId={profile.id} />
 
       <motion.div
-        initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
+        initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.35, ease: "easeOut" }}
+        className="relative z-10"
       >
         <ProfileHeader
           profile={profile}
@@ -74,26 +120,20 @@ export function ProfileView({ profile, profileUrl }: ProfileViewProps) {
           showContacts={visibility.contacts}
         />
 
-        <main className="mx-auto max-w-4xl px-4 sm:px-6 pb-12 space-y-6">
-          {(visibility.biography ||
-            visibility.customLinks ||
-            visibility.gallery ||
-            visibility.experience ||
-            visibility.education ||
-            visibility.achievements ||
-            visibility.skills) && (
+        {hasLowerSections && (
+          <main className="mx-auto max-w-4xl px-4 sm:px-6 pb-12">
             <div
-              className={`rounded-3xl border px-6 sm:px-10 divide-y ${
+              className={`rounded-[2rem] border px-6 sm:px-10 divide-y backdrop-blur-2xl ${
                 isDark
-                  ? "border-zinc-800 bg-zinc-900/70 divide-zinc-800"
-                  : "border-slate-200/90 bg-white divide-slate-200/80 shadow-[0_12px_40px_-15px_rgba(15,61,110,0.07)]"
+                  ? "border-white/15 bg-zinc-900/65 divide-white/10 ring-1 ring-inset ring-white/10"
+                  : "border-white/80 bg-white/75 divide-slate-900/[0.07] shadow-[0_16px_48px_-15px_rgba(15,61,110,0.09)] ring-1 ring-inset ring-white/90"
               }`}
             >
-              {visibility.biography && (
+              {hasBiography && (
                 <BiographySection biography={profile.biography} isDark={isDark} />
               )}
 
-              {visibility.customLinks && (
+              {hasCustomLinks && (
                 <CustomLinksSection
                   profileId={profile.id}
                   customLinks={profile.customLinks}
@@ -102,7 +142,7 @@ export function ProfileView({ profile, profileUrl }: ProfileViewProps) {
                 />
               )}
 
-              {visibility.gallery && (
+              {hasGallery && (
                 <GallerySection images={profile.galleryImages} isDark={isDark} />
               )}
 
@@ -111,15 +151,15 @@ export function ProfileView({ profile, profileUrl }: ProfileViewProps) {
                 educations={profile.educations}
                 achievements={profile.achievements}
                 skills={profile.skills}
-                showExperience={visibility.experience}
-                showEducation={visibility.education}
-                showAchievements={visibility.achievements}
-                showSkills={visibility.skills}
+                showExperience={hasExperience}
+                showEducation={hasEducation}
+                showAchievements={hasAchievements}
+                showSkills={hasSkills}
                 isDark={isDark}
               />
             </div>
-          )}
-        </main>
+          </main>
+        )}
       </motion.div>
     </div>
   );

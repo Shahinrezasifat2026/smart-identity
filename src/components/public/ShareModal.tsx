@@ -1,13 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Copy, Share2, X } from "lucide-react";
+import { Check, Copy, QrCode, Share2, X } from "lucide-react";
 import { trackLinkClick } from "./ProfileTracker";
 
 interface ShareModalProps {
   isOpen: boolean;
   onClose: () => void;
   profileId: string;
+  slug: string;
   fullName: string;
   profileUrl: string;
   isDark: boolean;
@@ -17,6 +18,7 @@ export function ShareModal({
   isOpen,
   onClose,
   profileId,
+  slug,
   fullName,
   profileUrl,
   isDark,
@@ -61,42 +63,58 @@ export function ShareModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-md"
       role="dialog"
       aria-modal="true"
       aria-labelledby="share-modal-title"
       onClick={onClose}
     >
       <div
-        className={`w-full max-w-md border p-6 shadow-xl ${
+        className={`w-full max-w-md rounded-3xl border p-6 shadow-2xl backdrop-blur-2xl ${
           isDark
-            ? "border-zinc-800 bg-zinc-950 text-zinc-100"
-            : "border-zinc-200 bg-white text-zinc-950"
+            ? "border-white/15 bg-zinc-900/90 text-zinc-100"
+            : "border-white/80 bg-white/90 text-slate-900"
         }`}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b pb-4 border-current/10">
-          <h2 id="share-modal-title" className="text-base font-semibold tracking-tight">
-            Share Profile
-          </h2>
+          <div className="flex items-center gap-2">
+            <QrCode className="w-4 h-4 opacity-70" />
+            <h2 id="share-modal-title" className="text-base font-semibold tracking-tight">
+              Share & Scan Profile
+            </h2>
+          </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close share dialog"
-            className="p-1.5 opacity-60 hover:opacity-100 transition-opacity"
+            className="rounded-full p-1.5 opacity-60 hover:opacity-100 hover:bg-black/5 transition-all"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="mt-5 space-y-4">
-          <p className="text-sm opacity-70">
-            Share {fullName}&apos;s digital identity using the permanent link below.
-          </p>
+        <div className="mt-5 space-y-5">
+          {/* Instant Scannable QR Preview */}
+          <div className="flex flex-col items-center">
+            <div className="rounded-2xl border border-slate-200/80 bg-white p-3 shadow-sm">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={`/api/qr/${slug}?format=png`}
+                alt={`QR Code for ${fullName}`}
+                className="h-40 w-40 object-contain"
+              />
+            </div>
+            <p className="mt-2.5 text-xs opacity-60 text-center">
+              Scan to open {fullName}&apos;s digital card
+            </p>
+          </div>
 
           <div
-            className={`flex items-center gap-2 border px-3 py-2 text-sm ${
-              isDark ? "border-zinc-800 bg-zinc-900" : "border-zinc-200 bg-zinc-50"
+            className={`flex items-center gap-2 rounded-2xl border px-3 py-2 text-sm ${
+              isDark
+                ? "border-white/10 bg-zinc-950/60"
+                : "border-slate-200/80 bg-slate-50/80"
             }`}
           >
             <input
@@ -109,10 +127,10 @@ export function ShareModal({
             <button
               type="button"
               onClick={handleCopy}
-              className={`inline-flex shrink-0 items-center gap-1.5 px-3 py-1.5 text-xs font-medium transition-colors ${
+              className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium transition-colors ${
                 isDark
-                  ? "bg-zinc-100 text-zinc-950 hover:bg-zinc-200"
-                  : "bg-zinc-950 text-zinc-50 hover:bg-zinc-800"
+                  ? "bg-white text-zinc-950 hover:bg-zinc-200"
+                  : "bg-[#0F3D6E] text-white hover:opacity-90"
               }`}
             >
               {copied ? (
@@ -133,10 +151,10 @@ export function ShareModal({
             <button
               type="button"
               onClick={handleNativeShare}
-              className={`w-full inline-flex items-center justify-center gap-2 border px-4 py-2.5 text-sm font-medium transition-colors ${
+              className={`w-full inline-flex items-center justify-center gap-2 rounded-2xl border px-4 py-2.5 text-sm font-medium transition-colors ${
                 isDark
-                  ? "border-zinc-800 hover:bg-zinc-900"
-                  : "border-zinc-200 hover:bg-zinc-100"
+                  ? "border-white/15 hover:bg-white/5"
+                  : "border-slate-200 hover:bg-slate-50"
               }`}
             >
               <Share2 className="w-4 h-4" />

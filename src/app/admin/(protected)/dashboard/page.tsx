@@ -9,6 +9,8 @@ import {
   MessageCircle,
   Share2,
   ArrowUpRight,
+  CheckCircle2,
+  Circle,
 } from "lucide-react";
 import { requireAdmin } from "@/lib/auth";
 import { getAdminPrimaryProfile } from "@/lib/profile-data";
@@ -35,6 +37,37 @@ export default async function AdminDashboardPage() {
   const stats = await getAnalyticsSummary(profile.id);
   const publicUrl = `${getBaseUrl()}/profile/${profile.slug}`;
   const qrUrl = `${getBaseUrl()}/q/${profile.slug}`;
+
+  const checklist = [
+    {
+      label: "Profile Photo uploaded",
+      done: Boolean(profile.profilePhotoUrl),
+      href: "/admin/profile",
+    },
+    {
+      label: "Primary Phone set (powers Call Now & vCard)",
+      done: Boolean(
+        profile.primaryPhone ||
+          profile.contactMethods.some((c) => c.type === "PHONE" && c.isVisible)
+      ),
+      href: "/admin/profile",
+    },
+    {
+      label: "Contact Methods configured",
+      done: profile.contactMethods.length > 0,
+      href: "/admin/contacts",
+    },
+    {
+      label: "Social Links added",
+      done: profile.socialLinks.length > 0,
+      href: "/admin/social-links",
+    },
+    {
+      label: "Biography details filled",
+      done: Boolean(profile.biography?.detailedBio),
+      href: "/admin/biography",
+    },
+  ];
 
   const primaryMetrics = [
     { label: "Total Profile Views", value: stats.totalViews, icon: Eye },
@@ -127,55 +160,78 @@ export default async function AdminDashboardPage() {
         })}
       </div>
 
-      {/* Two-Column Status + Recent Activity */}
+      {/* Two-Column Checklist + Recent Activity */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Identity & QR Summary */}
-        <div className="lg:col-span-5 border border-zinc-200 bg-white p-6 space-y-5">
-          <div className="flex items-center justify-between">
+        <div className="lg:col-span-5 space-y-6">
+          {/* Profile Setup Checklist */}
+          <div className="border border-zinc-200 bg-white p-6 space-y-4">
             <h2 className="text-sm font-semibold text-zinc-950">
-              Identity Endpoints
+              Profile Completeness
             </h2>
-            <span
-              className={`border px-2 py-0.5 text-[11px] font-medium ${
-                profile.isPublished
-                  ? "border-emerald-200 bg-emerald-50 text-emerald-700"
-                  : "border-amber-200 bg-amber-50 text-amber-700"
-              }`}
-            >
-              {profile.isPublished ? "Live & Public" : "Unpublished"}
-            </span>
+            <div className="space-y-2.5">
+              {checklist.map((item) => (
+                <Link
+                  key={item.label}
+                  href={item.href}
+                  className="flex items-center justify-between gap-2 text-xs p-2 border border-zinc-100 hover:bg-zinc-50 transition-colors"
+                >
+                  <div className="flex items-center gap-2.5">
+                    {item.done ? (
+                      <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                    ) : (
+                      <Circle className="w-4 h-4 text-amber-500 shrink-0" />
+                    )}
+                    <span className={item.done ? "text-zinc-700" : "font-medium text-zinc-950"}>
+                      {item.label}
+                    </span>
+                  </div>
+                  <span className="text-[11px] text-zinc-400">Edit</span>
+                </Link>
+              ))}
+            </div>
           </div>
 
-          <div className="space-y-3 text-xs">
-            <div className="border border-zinc-200 bg-zinc-50 p-3">
-              <p className="text-zinc-500 uppercase tracking-wider text-[10px] font-medium">
-                Public Profile URL
-              </p>
-              <a
-                href={publicUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-1 flex items-center justify-between font-mono text-zinc-900 hover:underline"
+          {/* Identity & QR Summary */}
+          <div className="border border-zinc-200 bg-white p-6 space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-sm font-semibold text-zinc-950">
+                Identity Endpoints
+              </h2>
+              <span
+                className={`border px-2 py-0.5 text-[11px] font-medium ${
+                  profile.isPublished
+                    ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                    : "border-amber-200 bg-amber-50 text-amber-700"
+                }`}
               >
-                <span className="truncate">{publicUrl}</span>
-                <ArrowUpRight className="w-3.5 h-3.5 shrink-0 ml-2" />
-              </a>
+                {profile.isPublished ? "Live & Public" : "Unpublished"}
+              </span>
             </div>
 
-            <div className="border border-zinc-200 bg-zinc-50 p-3">
-              <p className="text-zinc-500 uppercase tracking-wider text-[10px] font-medium">
-                Permanent QR Redirect URL
-              </p>
-              <p className="mt-1 font-mono text-zinc-900 truncate">{qrUrl}</p>
+            <div className="space-y-3 text-xs">
+              <div className="border border-zinc-200 bg-zinc-50 p-3">
+                <p className="text-zinc-500 uppercase tracking-wider text-[10px] font-medium">
+                  Public Profile URL
+                </p>
+                <a
+                  href={publicUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-1 flex items-center justify-between font-mono text-zinc-900 hover:underline"
+                >
+                  <span className="truncate">{publicUrl}</span>
+                  <ArrowUpRight className="w-3.5 h-3.5 shrink-0 ml-2" />
+                </a>
+              </div>
+
+              <div className="border border-zinc-200 bg-zinc-50 p-3">
+                <p className="text-zinc-500 uppercase tracking-wider text-[10px] font-medium">
+                  Permanent QR Redirect URL
+                </p>
+                <p className="mt-1 font-mono text-zinc-900 truncate">{qrUrl}</p>
+              </div>
             </div>
           </div>
-
-          <p className="text-xs text-zinc-500 leading-relaxed">
-            <strong>Measurement note:</strong> Raw camera QR scans cannot be
-            distinguished from typed URLs on static links. Generated QR codes
-            point to <code className="font-mono">/q/{profile.slug}</code>, which
-            logs a deduplicated scan event before redirecting to your profile.
-          </p>
         </div>
 
         {/* Recent Activity */}

@@ -55,7 +55,7 @@ export function ProfileManager({ profile }: { profile: Profile }) {
             Profile Management
           </h1>
           <p className="mt-1 text-sm text-zinc-600">
-            Manage core identity details, photos, and publication status.
+            Manage core identity details, portrait photo, primary phone, and publication status.
           </p>
         </div>
         <button
@@ -68,19 +68,13 @@ export function ProfileManager({ profile }: { profile: Profile }) {
         </button>
       </div>
 
-      {/* Photos */}
-      <div className="border border-zinc-200 bg-white p-6 grid grid-cols-1 md:grid-cols-2 gap-8">
+      {/* Profile Photo */}
+      <div className="border border-zinc-200 bg-white p-6">
         <ImageUploader
-          label="Profile Photo"
+          label="Profile Portrait Photo (Displayed prominently & clickable to enlarge)"
           value={form.watch("profilePhotoUrl")}
           onChange={(url) => form.setValue("profilePhotoUrl", url)}
-          aspectClass="h-32 w-32"
-        />
-        <ImageUploader
-          label="Cover Photo"
-          value={form.watch("coverPhotoUrl")}
-          onChange={(url) => form.setValue("coverPhotoUrl", url)}
-          aspectClass="h-32 w-56"
+          aspectClass="h-36 w-36"
         />
       </div>
 
@@ -148,7 +142,7 @@ export function ProfileManager({ profile }: { profile: Profile }) {
 
           <div>
             <label className="block text-xs font-medium text-zinc-700 mb-1.5">
-              Organization
+              Organization / Badge
             </label>
             <input
               {...form.register("organization")}
@@ -169,10 +163,11 @@ export function ProfileManager({ profile }: { profile: Profile }) {
 
           <div>
             <label className="block text-xs font-medium text-zinc-700 mb-1.5">
-              Primary Phone (for vCard)
+              Primary Phone (Powers &quot;Call Now&quot; button &amp; vCard)
             </label>
             <input
               {...form.register("primaryPhone")}
+              placeholder="+88017XXXXXXXX"
               className="w-full border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-zinc-950"
             />
           </div>
